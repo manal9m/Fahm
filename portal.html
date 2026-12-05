@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بوابة الكتب والمنصات التفاعلية | أ. منال</title>
+    <!-- تحميل Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- تحميل خط Cairo للغة العربية -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- تحميل أيقونات Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #f6f3eb;
+            overflow-x: hidden;
+        }
+        .book-cover-shadow {
+            box-shadow: -6px 8px 18px rgba(15, 41, 56, 0.16);
+        }
+        @keyframes pulseSlow {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+        }
+        .badge-pulse {
+            animation: pulseSlow 2.5s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+    <!-- حاوية الرسائل التنبيهية -->
+    <div id="toast-box" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-[#163a4a] text-white px-5 py-3 rounded-2xl shadow-2xl text-xs sm:text-sm font-bold"></div>
+
+    <!-- الشريط العلوي المطابق لهوية الكتاب التفاعلي -->
+    <header class="sticky top-0 z-30 bg-[#163a4a] text-white px-4 py-3 shadow-md">
+        <div class="max-w-5xl mx-auto flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-[#f3e5ab] text-[#163a4a] flex items-center justify-center text-xl shadow">
+                    <i class="fas fa-book-open"></i>
+                </div>
+                <div>
+                    <h1 class="font-black text-base sm:text-lg leading-tight">بَوَّابَةُ الْكُتُبِ التَّفَاعُلِيَّةِ</h1>
+                    <p class="text-[11px] text-amber-200">مبادرة الفهم القرائي الذكي • الصفوف الأولية</p>
+                </div>
+            </div>
+            <button onclick="copyPortalLink()" class="bg-[#f3e5ab] hover:bg-[#ebd78a] text-[#163a4a] font-extrabold px-3.5 py-2 rounded-xl text-xs sm:text-sm flex items-center gap-1.5 shadow transition">
+                <i class="fas fa-share-alt"></i>
+                <span>نسخ الرابط</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- القسم الترحيبي العلوي (Hero) -->
+    <section class="bg-gradient-to-b from-[#163a4a] to-[#1e4d61] text-white pt-5 pb-10 px-4 rounded-b-[2.5rem] shadow-lg">
+        <div class="max-w-5xl mx-auto space-y-6">
+            <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-3xl p-5 sm:p-7 flex flex-col sm:flex-row items-center justify-between gap-6">
+                <div class="space-y-3 text-center sm:text-right max-w-xl">
+                    <span class="badge-pulse inline-block bg-[#f3e5ab] text-[#163a4a] font-black text-xs px-3.5 py-1 rounded-full">
+                        ✨ منصة شاملة في رابط واحد
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-black leading-snug">
+                        مَكْتَبَةُ الْفَهْمِ الْقِرَائِيِّ التَّفَاعُلِيَّةِ
+                    </h2>
+                    <p class="text-sky-100 text-xs sm:text-sm leading-relaxed">
+                        جميع الكتب والنصوص القرائية التفاعلية في مكانٍ واحد؛ استمع للنصوص بالتظليل، مثّل الأدوار، وتدرّب على التراكيب والإملاء والألعاب والاختبارات الذكية.
+                    </p>
+                    <div class="flex flex-wrap justify-center sm:justify-start gap-2.5 pt-1">
+                        <a href="#books-section" class="bg-[#f3e5ab] hover:bg-[#ebd78a] text-[#163a4a] font-black px-5 py-2.5 rounded-2xl text-xs sm:text-sm flex items-center gap-2 shadow-md transition">
+                            <span>تصفّح الكتب التفاعلية</span>
+                            <i class="fas fa-arrow-down"></i>
+                        </a>
+                        <button onclick="showInstallTip()" class="bg-white/15 hover:bg-white/25 border border-white/25 text-white font-bold px-4 py-2.5 rounded-2xl text-xs sm:text-sm flex items-center gap-2 transition">
+                            <i class="fas fa-mobile-alt"></i>
+                            <span>تثبيت على الجوال</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- أيقونة المكتبة التفاعلية -->
+                <div class="w-28 h-28 sm:w-36 sm:h-36 rounded-3xl bg-gradient-to-tr from-sky-400/20 to-amber-300/20 border-2 border-amber-200/40 flex flex-col items-center justify-center shadow-inner shrink-0">
+                    <i class="fas fa-book-reader text-5xl sm:text-6xl text-[#f3e5ab] mb-1"></i>
+                    <span class="text-[11px] font-bold text-amber-100">٤ كتب تفاعلية</span>
+                </div>
+            </div>
+
+            <!-- شريط الإحصاءات السريعة -->
+            <div class="grid grid-cols-4 gap-2 text-center pt-1">
+                <div class="bg-white/5 rounded-2xl p-2.5">
+                    <div class="text-xl sm:text-2xl font-black text-[#f3e5ab]">٤</div>
+                    <div class="text-[11px] text-sky-100">كتب تفاعلية</div>
+                </div>
+                <div class="bg-white/5 rounded-2xl p-2.5">
+                    <div class="text-xl sm:text-2xl font-black text-[#f3e5ab]">٣٢</div>
+                    <div class="text-[11px] text-sky-100">نصاً وقصة</div>
+                </div>
+                <div class="bg-white/5 rounded-2xl p-2.5">
+                    <div class="text-xl sm:text-2xl font-black text-[#f3e5ab]">٦</div>
+                    <div class="text-[11px] text-sky-100">مهارات لكل درس</div>
+                </div>
+                <div class="bg-white/5 rounded-2xl p-2.5">
+                    <div class="text-xl sm:text-2xl font-black text-[#f3e5ab]">١٠٠٪</div>
+                    <div class="text-[11px] text-sky-100">مجاني ومتجاوب</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- قسم الكتب التفاعلية (بطاقات الكتب على غرار الصورة الثانية) -->
+    <main id="books-section" class="flex-1 max-w-5xl w-full mx-auto px-4 py-8 space-y-6">
+        <!-- شريط القسم البنفسجي -->
+        <div class="bg-gradient-to-l from-purple-700 to-indigo-700 text-white px-5 py-3 rounded-2xl shadow-md flex items-center justify-between">
+            <h3 class="text-lg sm:text-xl font-black flex items-center gap-2">
+                <i class="fas fa-star text-amber-300"></i>
+                <span>لُغَتِي وَالْفَهْمُ الْقِرَائِيُّ</span>
+            </h3>
+            <span class="text-xs bg-white/20 px-3 py-1 rounded-full font-bold">اختر الكتاب للبدء</span>
+        </div>
+
+        <!-- شبكة بطاقات الكتب الأربعة -->
+        <div id="books-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <!-- يتم حقن الكتب هنا -->
+        </div>
+    </main>
+
+    <!-- تذييل الصفحة -->
+    <footer class="bg-[#163a4a] text-sky-100 text-center py-5 px-4 mt-8 text-xs space-y-1">
+        <p class="font-bold text-white">بوابة الكتب والمنصات القرائية التفاعلية</p>
+        <p class="text-[11px] opacity-80">تصميم وتطوير تعليمي لدعم مهارات القراءة والفهم والاستيعاب</p>
+    </footer>
+
+    <!-- نافذة شرح التثبيت على الجوال -->
+    <div id="install-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4 text-right">
+            <div class="flex items-center justify-between border-b pb-3">
+                <h3 class="font-black text-base text-[#163a4a]"><i class="fas fa-mobile-alt ml-1 text-purple-600"></i> تثبيت البوابة كتطبيق على الجوال</h3>
+                <button onclick="closeInstallModal()" class="text-slate-400 hover:text-slate-700"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="space-y-3 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                <p><strong>📱 لمستخدمي الآيفون (Safari):</strong><br>اضغط على زر <strong>المشاركة <i class="fas fa-share-square text-blue-600"></i></strong> في أسفل المتصفح، ثم اختر <strong>«إضافة إلى الصفحة الرئيسية» (Add to Home Screen)</strong>.</p>
+                <p><strong>🤖 لمستخدمي الأندرويد (Chrome):</strong><br>اضغط على النقاط الثلاث <strong>(⋮)</strong> في أعلى المتصفح، ثم اختر <strong>«الإضافة إلى الشاشة الرئيسية»</strong>.</p>
+            </div>
+            <button onclick="closeInstallModal()" class="w-full py-2.5 rounded-xl bg-[#163a4a] text-white font-bold text-sm">فهمت، شكراً</button>
+        </div>
+    </div>
+
+    <script>
+        // قائمة الكتب الأربعة وروابط ملفاتها في نفس المستودع
+        const BOOKS_LIST = [
+            {
+                badge: "لُغَتِي • ج١",
+                badgeColor: "bg-purple-600",
+                accentBorder: "border-purple-400",
+                coverGradient: "from-sky-50 to-purple-50",
+                title: "الْفَهْمُ الْقِرَائِيُّ — لُغَتِي (الْجُزْءُ الْأَوَّلُ)",
+                subtitle: "الصف الثالث الابتدائي • ٩ دروس ونماذج قرائية",
+                description: "الرياض والملك الشجاع، مصايفنا، الإسفنج، التعاون، الإيثار، عمار فوق السحاب، الهاتف المحمول، الأقمار الصناعية، الطفل وشجرة الموز.",
+                fileUrl: "index.html",
+                icon: "fa-landmark"
+            },
+            {
+                badge: "لُغَتِي • ج٢",
+                badgeColor: "bg-amber-600",
+                accentBorder: "border-amber-400",
+                coverGradient: "from-amber-50 to-orange-50",
+                title: "الْفَهْمُ الْقِرَائِيُّ التَّفَاعُلِيُّ (الْجُزْءُ الثَّانِي)",
+                subtitle: "قصص الذكاء والتعاون • ٤ قصص مشكولة وتفاعلية",
+                description: "الغراب الذكي، الثعلب الميت، سنجوب والأزهار، ميرو والأشكال الهندسية؛ مع القراءة بالأدوار وتعدد المعاني.",
+                fileUrl: "fahm2.html.html",
+                icon: "fa-lightbulb"
+            },
+            {
+                badge: "مُسَانِدَة",
+                badgeColor: "bg-emerald-600",
+                accentBorder: "border-emerald-400",
+                coverGradient: "from-emerald-50 to-teal-50",
+                title: "كِتَابُ نُصُوصٍ قِرَائِيَّةٍ مُسَانِدَةٍ",
+                subtitle: "مكتبة القصص التربوية • ١٣ قصة مشكولة بالكامل",
+                description: "الحرية أجمل، الرسامة الصغيرة، عودة الطائر، الأرض، الغراب والجرة، مصنع الألبان، جحا وحميره العشرة، يوم المرور، الخروف والذئب، طبيبة القرية، الأسد والفأر، الصياد، الباحثات الصغيرات والديك الذكي.",
+                fileUrl: "musanada.html",
+                icon: "fa-dove"
+            },
+            {
+                badge: "تَأْسِيس",
+                badgeColor: "bg-sky-600",
+                accentBorder: "border-sky-400",
+                coverGradient: "from-sky-50 to-indigo-50",
+                title: "بِطَاقَاتُ قِرَاءَةِ نَصٍّ قَصِيرٍ",
+                subtitle: "الطلاقة القرائية والتأسيس • ٦ نصوص برسومات متحركة",
+                description: "المطر، الشجرة، الأرض، الشمس، القمر، المعلم؛ مصممة بخط كبير وتظليل صوتي متزامن ورسومات تفاعلية متحركة.",
+                fileUrl: "short_texts.html",
+                icon: "fa-cloud-sun-rain"
+            }
+        ];
+
+        function renderBooks() {
+            const grid = document.getElementById("books-grid");
+            grid.innerHTML = BOOKS_LIST.map(book => `
+                <div class="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200 shadow-sm hover:shadow-xl transition flex items-stretch justify-between gap-4">
+                    <!-- تفاصيل الكتاب وأزرار الدخول -->
+                    <div class="flex-1 flex flex-col justify-between space-y-3">
+                        <div>
+                            <h4 class="text-base sm:text-lg font-black text-[#163a4a] leading-snug">${book.title}</h4>
+                            <p class="text-xs font-bold text-slate-500 mt-0.5">${book.subtitle}</p>
+                            <p class="text-[11px] sm:text-xs text-slate-600 leading-relaxed mt-2 line-clamp-3">${book.description}</p>
+                        </div>
+
+                        <div class="space-y-2 pt-1">
+                            <a href="${book.fileUrl}" class="w-full py-2.5 px-4 rounded-xl bg-[#163a4a] hover:bg-[#0f2936] text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 shadow transition">
+                                <i class="fas fa-book-open text-[#f3e5ab]"></i>
+                                <span>رابط مباشر — افتح الكتاب</span>
+                            </a>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button onclick="shareSingleBook('${book.title}', '${book.fileUrl}')" class="py-2 px-2 rounded-xl bg-[#f3efe6] hover:bg-[#e7e0d0] text-[#163a4a] font-bold text-xs flex items-center justify-center gap-1.5 transition">
+                                    <i class="fas fa-copy"></i>
+                                    <span>نسخ رابط الكتاب</span>
+                                </button>
+                                <button onclick="showInstallTip()" class="py-2 px-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition">
+                                    <i class="fab fa-apple"></i>
+                                    <span>آيفون / جوال</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- غلاف الكتاب المصغر على اليسار تماماً مثل الصورة -->
+                    <a href="${book.fileUrl}" class="w-28 sm:w-32 shrink-0 rounded-2xl bg-gradient-to-b ${book.coverGradient} border-2 ${book.accentBorder} book-cover-shadow p-2.5 flex flex-col items-center justify-between text-center hover:scale-105 transition">
+                        <span class="${book.badgeColor} text-white text-[10px] font-black px-2.5 py-0.5 rounded-full self-end">
+                            ${book.badge}
+                        </span>
+                        <div class="my-auto space-y-1.5">
+                            <div class="w-11 h-11 mx-auto rounded-2xl bg-white shadow-sm flex items-center justify-center text-[#163a4a] text-xl">
+                                <i class="fas ${book.icon}"></i>
+                            </div>
+                            <div class="text-xs font-black text-[#163a4a] leading-tight px-1">
+                                ${book.title.split('—')[0]}
+                            </div>
+                        </div>
+                        <div class="w-full h-1.5 rounded-full ${book.badgeColor} opacity-80"></div>
+                    </a>
+                </div>
+            `).join("");
+        }
+
+        function showToast(msg) {
+            const box = document.getElementById("toast-box");
+            box.textContent = msg;
+            box.classList.remove("hidden");
+            setTimeout(() => box.classList.add("hidden"), 3000);
+        }
+
+        function copyTextFallback(text) {
+            const temp = document.createElement("textarea");
+            temp.value = text;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand("copy");
+            document.body.removeChild(temp);
+        }
+
+        function copyPortalLink() {
+            const url = window.location.href;
+            copyTextFallback(url);
+            showToast("✅ تم نسخ رابط البوابة الشاملة! يمكنكِ إرساله للطالبات الآن.");
+        }
+
+        function shareSingleBook(title, fileUrl) {
+            const base = window.location.href.substring(0, window.location.href.lastIndexOf("/") + 1);
+            const fullUrl = base + fileUrl;
+            copyTextFallback(fullUrl);
+            showToast(`✅ تم نسخ رابط: ${title}`);
+        }
+
+        function showInstallTip() {
+            const modal = document.getElementById("install-modal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+        }
+
+        function closeInstallModal() {
+            const modal = document.getElementById("install-modal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+
+        window.onload = function () {
+            renderBooks();
+        };
+    </script>
+</body>
+</html>
