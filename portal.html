@@ -73,6 +73,10 @@
                             <span>تصفّح الكتب التفاعلية</span>
                             <i class="fas fa-arrow-down"></i>
                         </a>
+                        <button onclick="openProgressReportModal()" class="bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold px-4 py-2.5 rounded-2xl text-xs sm:text-sm flex items-center gap-2 shadow-md transition">
+                            <i class="fab fa-whatsapp text-base"></i>
+                            <span>أرسلي إنجازكِ للمعلمة</span>
+                        </button>
                         <button onclick="showInstallTip()" class="bg-white/15 hover:bg-white/25 border border-white/25 text-white font-bold px-4 py-2.5 rounded-2xl text-xs sm:text-sm flex items-center gap-2 transition">
                             <i class="fas fa-mobile-alt"></i>
                             <span>تثبيت على الجوال</span>
@@ -131,6 +135,31 @@
         <p class="font-bold text-white">بوابة الكتب والمنصات القرائية التفاعلية</p>
         <p class="text-[11px] opacity-80">تصميم وتطوير تعليمي لدعم مهارات القراءة والفهم والاستيعاب</p>
     </footer>
+
+    <!-- نافذة تقرير إنجاز الطالبة ومشاركته مع المعلمة -->
+    <div id="report-modal" class="fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4 text-right">
+            <div class="flex items-center justify-between border-b pb-3">
+                <h3 class="font-black text-base text-[#163a4a]"><i class="fas fa-award ml-1 text-amber-500"></i> بطاقة إنجاز الطالبة</h3>
+                <button onclick="closeReportModal()" class="text-slate-400 hover:text-slate-700"><i class="fas fa-times"></i></button>
+            </div>
+            <div>
+                <label class="block text-xs font-extrabold text-slate-600 mb-1">اكتبي اسمكِ الثلاثي هنا:</label>
+                <input type="text" id="student-name-input" placeholder="مثال: سارة محمد العتيبي" class="w-full p-3 rounded-xl border-2 border-slate-200 focus:border-[#163a4a] outline-none text-sm font-bold">
+            </div>
+            <div id="report-summary-box" class="bg-[#f6f3eb] p-4 rounded-2xl border border-amber-200 text-xs space-y-2 leading-relaxed"></div>
+            <div class="grid grid-cols-2 gap-2.5 pt-1">
+                <button onclick="sendReportWhatsApp()" class="py-3 px-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow">
+                    <i class="fab fa-whatsapp text-base"></i>
+                    <span>إرسال للمعلمة</span>
+                </button>
+                <button onclick="copyReportText()" class="py-3 px-3 rounded-2xl bg-[#163a4a] hover:bg-[#0f2936] text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow">
+                    <i class="fas fa-copy"></i>
+                    <span>نسخ التقرير</span>
+                </button>
+            </div>
+        </div>
+    </div>
 
     <!-- نافذة شرح التثبيت على الجوال -->
     <div id="install-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
@@ -284,6 +313,83 @@
             const modal = document.getElementById("install-modal");
             modal.classList.add("hidden");
             modal.classList.remove("flex");
+        }
+
+        function gatherAllBooksProgress() {
+            const configs = [
+                { key: "fahm_qirai_platform_v3", name: "الفهم القرائي (ج١)", totalLessons: 9 },
+                { key: "fahm_qirai_part2_v1", name: "الفهم القرائي (ج٢)", totalLessons: 4 },
+                { key: "fahm_qirai_musanada_v1", name: "نصوص قرائية مساندة", totalLessons: 13 },
+                { key: "fahm_qirai_short_texts_v1", name: "قراءة نص قصير", totalLessons: 6 }
+            ];
+            let totalPoints = 0;
+            let totalDone = 0;
+            let totalAll = 0;
+            const details = configs.map(c => {
+                let done = 0, pts = 0, quizzes = 0;
+                try {
+                    const raw = JSON.parse(localStorage.getItem(c.key) || "{}");
+                    done = Array.isArray(raw.completedLessons) ? raw.completedLessons.length : 0;
+                    pts = Number(raw.points) || 0;
+                    quizzes = raw.quizResults ? Object.keys(raw.quizResults).length : 0;
+                } catch (e) {}
+                totalPoints += pts;
+                totalDone += done;
+                totalAll += c.totalLessons;
+                return { name: c.name, done, total: c.totalLessons, pts, quizzes };
+            });
+            return { totalPoints, totalDone, totalAll, details };
+        }
+
+        function openProgressReportModal() {
+            const savedName = localStorage.getItem("student_full_name") || "";
+            const input = document.getElementById("student-name-input");
+            if (input) input.value = savedName;
+
+            const stats = gatherAllBooksProgress();
+            const box = document.getElementById("report-summary-box");
+            box.innerHTML = `
+                <div class="font-black text-sm text-[#163a4a] flex justify-between">
+                    <span>إجمالي النقاط المكتسبة:</span>
+                    <span class="text-amber-600">⭐ ${stats.totalPoints} نقطة</span>
+                </div>
+                <div class="font-bold text-slate-600 flex justify-between border-b border-amber-200 pb-2">
+                    <span>النصوص والقصص المنجزة:</span>
+                    <span>${stats.totalDone} من ${stats.totalAll}</span>
+                </div>
+                <div class="space-y-1 pt-1">
+                    ${stats.details.map(d => `<div class="flex justify-between"><span>• ${d.name}:</span><span class="font-bold">${d.done}/${d.total} (${d.pts} نقطة)</span></div>`).join("")}
+                </div>
+            `;
+            const modal = document.getElementById("report-modal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+        }
+
+        function closeReportModal() {
+            const modal = document.getElementById("report-modal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+
+        function buildReportMessage() {
+            const nameInput = document.getElementById("student-name-input");
+            const studentName = (nameInput?.value || "").trim() || "طالبة مجتهدة";
+            localStorage.setItem("student_full_name", studentName);
+            const stats = gatherAllBooksProgress();
+            const lines = stats.details.map(d => `- ${d.name}: ${d.done}/${d.total} دروس (${d.pts} نقطة)`).join("\n");
+            return `🌟 *تقرير إنجاز في بوابة الفهم القرائي* 🌟\n👩‍🎓 *اسم الطالبة:* ${studentName}\n⭐ *مجموع النقاط:* ${stats.totalPoints} نقطة\n📚 *النصوص المنجزة:* ${stats.totalDone} من ${stats.totalAll}\n\n*التفاصيل:*\n${lines}`;
+        }
+
+        function sendReportWhatsApp() {
+            const msg = buildReportMessage();
+            window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
+        }
+
+        function copyReportText() {
+            const msg = buildReportMessage();
+            copyTextFallback(msg);
+            showToast("✅ تم نسخ تقرير الإنجاز! يمكنكِ لصقه وإرساله للمعلمة.");
         }
 
         window.onload = function () {
